@@ -1,0 +1,18 @@
+# virtualenvs — 1.2 GB, recreate with: python3 -m venv venv && pip install -r requirements.txt
+venv/
+.venv/
+
+# python
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# macOS
+.DS_Store
+
+# Kaggle competition data — fetch with the kaggle CLI, don't commit
+linear_regression/data/
+
+# secrets
+.env
+kaggle.json
