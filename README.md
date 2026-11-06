@@ -1,20 +1,17 @@
 # deeplearning
 
-Hi, I'm Keyur. This repo is my working notebook for learning machine learning
-properly: every algorithm here is written from scratch in NumPy, with no
-scikit-learn and no autograd, so the math has nowhere to hide. Each folder is
-one topic, one notebook, and the plots that helped it click.
+Machine learning implemented from scratch in NumPy — no scikit-learn, no autograd.
 
-## Topics
-
-| Topic | Folder | What's inside |
-|---|---|---|
-| Linear regression | `linear_regression/file.ipynb` | Gradient descent on a 1D fit, then a vectorised `LinearRegression` class; loss-surface and descent-path plots |
-| Ridge regression on Kaggle | `linear_regression/house_prices.ipynb` | House Prices end to end: missing values, one-hot encoding, standardisation, L2 regularisation, alpha sweep |
-| Decision trees | `decision_trees/tree.ipynb` | Binary classifier with Gini impurity, greedy threshold search, recursive splits, `max_depth` stopping |
-| Language modelling | `makemore/makemore.ipynb` | Character-level bigram model over 32k names, following Karpathy's makemore series |
-
-Up next: logistic regression, random forests, and an MLP for makemore.
+```
+linear_regression/
+  file.ipynb          gradient descent on a 1D fit, then a vectorised
+                      LinearRegression class; loss-surface and descent-path plots
+  house_prices.ipynb  Kaggle House Prices end to end, including Ridge
+decision_trees/
+  tree.ipynb          binary decision tree classifier with Gini impurity
+makemore/
+  makemore.ipynb      character-level bigram model over 32k names
+```
 
 ## Setup
 
