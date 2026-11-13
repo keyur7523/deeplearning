@@ -19,7 +19,8 @@ makemore/
 mnist/
   keyur7523-digitrecognizer.ipynb
                       784→128→10 MLP on Kaggle Digit Recognizer; logistic
-                      baseline, full-batch vs mini-batch, Kaggle submission
+                      baseline, full-batch vs mini-batch, error analysis,
+                      Kaggle submission
 ```
 
 ## Setup
@@ -91,3 +92,10 @@ unzip data/digit-recognizer.zip -d data/
 
   Validation loss flattens around epoch 40 while train accuracy reaches 99.7% —
   the model starts memorising, so training stops there.
+
+  Error analysis on the validation set: 9 is the weakest class (94% recall), 1 and 0
+  the strongest (~98–99%). Most errors are symmetric pairs of digits that share strokes —
+  4↔9 and 7↔9 (~20 each), 3↔8, 3↔5. Looking at the misclassified 9s, about half are
+  ambiguous handwriting; the other half are clear 9s that are slanted or have a curled
+  tail. The MLP has one weight per pixel position, so the same stroke shifted a few
+  pixels looks unrelated to it — the motivation for a CNN next.
