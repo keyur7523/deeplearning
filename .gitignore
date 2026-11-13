@@ -16,3 +16,5 @@ linear_regression/data/
 # secrets
 .env
 kaggle.json
+
+mnist/data/
