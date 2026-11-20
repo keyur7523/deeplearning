@@ -21,6 +21,10 @@ mnist/
                       784→128→10 MLP on Kaggle Digit Recognizer; logistic
                       baseline, full-batch vs mini-batch, error analysis,
                       Kaggle submission
+convolutional_neural_network/
+  keyur7523-digitrecognizer.ipynb
+                      the MNIST notebook extended with a CNN: conv2d and
+                      max-pool written by hand, verified against PyTorch
 ```
 
 ## Setup
@@ -28,7 +32,7 @@ mnist/
 Each folder has its own `requirements.txt`:
 
 ```bash
-cd linear_regression        # or neural_network, makemore, decision_trees, mnist
+cd linear_regression        # or neural_network, makemore, decision_trees, mnist, convolutional_neural_network
 python3 -m venv venv && source venv/bin/activate
 pip install -r requirements.txt
 ```
@@ -49,10 +53,10 @@ Needs the Kaggle CLI (`pip install kaggle`) and an API token at `~/.kaggle/kaggl
 Or download manually from the [competition page](https://www.kaggle.com/c/house-prices-advanced-regression-techniques/data)
 and unzip into `linear_regression/data/` so it contains `train.csv` and `test.csv`.
 
-## Kaggle data (needed for `mnist/`)
+## Kaggle data (needed for `mnist/` and `convolutional_neural_network/`)
 
 ```bash
-cd mnist
+cd mnist                    # or convolutional_neural_network
 kaggle competitions download -c digit-recognizer -p data/
 unzip data/digit-recognizer.zip -d data/
 ```
@@ -99,3 +103,26 @@ unzip data/digit-recognizer.zip -d data/
   ambiguous handwriting; the other half are clear 9s that are slanted or have a curled
   tail. The MLP has one weight per pixel position, so the same stroke shifted a few
   pixels looks unrelated to it — the motivation for a CNN next.
+- **CNN** — same data, split and seed as the MLP. Convolution is written by hand as nine
+  shifted patches each multiplied against one kernel position (`einsum`), with zero
+  padding; max-pool is a reshape into 2×2 blocks and a max. Both are checked against
+  `F.conv2d` / `F.max_pool2d` (max difference 2.4e-7 and 0). Architecture:
+  conv 3×3 (1→8) → ReLU → pool → conv 3×3 (8→16) → ReLU → pool → linear (784→10).
+  Mini-batches of 128, lr 0.1 dropped to 0.01 at epoch 10, 20 epochs.
+
+  | | MLP | CNN |
+  |---|---|---|
+  | Val accuracy | 0.971 | **0.981** |
+  | Val loss | 0.100 | **0.064** |
+  | Val errors (of 8,400) | 240 | **157** |
+  | Parameters | ~102k | **~9.1k** |
+  | Train / val accuracy | 0.997 / 0.971 | 0.990 / 0.981 |
+
+  Better with 11× fewer parameters and a smaller train/val gap — one 3×3 filter is
+  reused at every position, so a stroke is recognised wherever it sits. Recall on 9 rises
+  from 94.2% to 96.6% and on 8 from 95.1% to 97.3%; the 4↔9 and 7↔9 confusions fall from
+  ~20 to ~15. The remaining misclassified 9s are mostly ones with an open or broken loop.
+
+  Caveat: two things changed at once. Before the learning-rate drop (epoch 9) the CNN was
+  at 0.976; the drop added the rest. Training accuracy has also stalled at 99.0%, so with
+  only 8 and 16 channels the model is now capacity-limited — wider layers are the next step.
