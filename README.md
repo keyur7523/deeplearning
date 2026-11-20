@@ -24,7 +24,8 @@ mnist/
 convolutional_neural_network/
   keyur7523-digitrecognizer.ipynb
                       the MNIST notebook extended with a CNN: conv2d and
-                      max-pool written by hand, verified against PyTorch
+                      max-pool written by hand, verified against PyTorch;
+                      Kaggle submission
 ```
 
 ## Setup
@@ -126,3 +127,7 @@ unzip data/digit-recognizer.zip -d data/
   Caveat: two things changed at once. Before the learning-rate drop (epoch 9) the CNN was
   at 0.976; the drop added the rest. Training accuracy has also stalled at 99.0%, so with
   only 8 and 16 channels the model is now capacity-limited — wider layers are the next step.
+
+  The CNN's Kaggle submission was checked against the MLP's before uploading: 28,000 rows,
+  765 predictions changed, the largest group being MLP "4" → CNN "9" (44) — the same
+  4/9 confusion the validation error analysis pointed to.
