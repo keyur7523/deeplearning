@@ -118,6 +118,7 @@ unzip data/digit-recognizer.zip -d data/
   | Val errors (of 8,400) | 240 | **157** |
   | Parameters | ~102k | **~9.1k** |
   | Train / val accuracy | 0.997 / 0.971 | 0.990 / 0.981 |
+  | Kaggle public score | 0.970 | **0.981** |
 
   Better with 11× fewer parameters and a smaller train/val gap — one 3×3 filter is
   reused at every position, so a stroke is recognised wherever it sits. Recall on 9 rises
