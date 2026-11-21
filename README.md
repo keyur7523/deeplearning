@@ -12,6 +12,8 @@ linear_regression/
 neural_network/
   nn.ipynb            2-3-1 sigmoid net in NumPy, backprop by hand, XOR across seeds
   nn2.ipynb           the same XOR net in PyTorch: autograd, then nn.Module + optim
+  cifar-10.ipynb      CIFAR-10 loaded from the raw pickle batches; 3072→128→10 MLP
+                      baseline with hand-written stable cross-entropy
 decision_trees/
   tree.ipynb          binary decision tree classifier with Gini impurity
 makemore/
@@ -54,6 +56,18 @@ Needs the Kaggle CLI (`pip install kaggle`) and an API token at `~/.kaggle/kaggl
 Or download manually from the [competition page](https://www.kaggle.com/c/house-prices-advanced-regression-techniques/data)
 and unzip into `linear_regression/data/` so it contains `train.csv` and `test.csv`.
 
+## CIFAR-10 data (needed for `neural_network/cifar-10.ipynb`)
+
+The official python version, unpacked into `neural_network/data/cifar-10/`:
+
+```bash
+cd neural_network
+mkdir -p data/cifar-10 && cd data/cifar-10
+curl -LO https://www.cs.toronto.edu/~kriz/cifar-10-python.tar.gz
+md5sum cifar-10-python.tar.gz     # c58f30108f718f92721af3b95e74349a
+tar xzf cifar-10-python.tar.gz    # → cifar-10-batches-py/
+```
+
 ## Kaggle data (needed for `mnist/` and `convolutional_neural_network/`)
 
 ```bash
@@ -77,6 +91,26 @@ unzip data/digit-recognizer.zip -d data/
   several seeds: most solve it, one sits on a long plateau with saturated sigmoids.
   `nn2.ipynb` rebuilds it in PyTorch — manual tensors with autograd, then `nn.Module`,
   `BCEWithLogitsLoss` and `optim.SGD`.
+- **CIFAR-10 MLP** — the five training batches are read straight from the pickle files,
+  joined into 50,000 × 3072 and reshaped to 3 × 32 × 32 (the rows are already
+  channel-major, so no transpose). Images and labels are checked visually after the
+  seeded 80/20 shuffle. Cross-entropy is derived by hand from −Σ y log p: the max-shift
+  guards against overflow and a zero denominator, and computing log p as
+  z − log Σ eᶻ (instead of log of the softmax) avoids log(0). Mini-batches of 128,
+  learning rate dropped ×10 at epoch 10, 20 epochs:
+
+  | Run | Init (layer 1 / 2) | lr | Val acc |
+  |---|---|---|---|
+  | A | 0.01 / 0.01 | 0.1 → 0.01 | **0.484** |
+  | B | He: 0.026 / 0.125 | 0.1 → 0.01 | 0.452 |
+  | C | He: 0.026 / 0.125 | 0.05 → 0.005 | 0.475 |
+
+  He init alone made it worse: the gradient reaching layer 1 is scaled by layer 2's
+  weights, which He made 12× larger, so the same learning rate overshot. Halving the
+  learning rate recovered most of it, but on a shallow net with un-centred 0–1 inputs
+  the init scale barely matters (A vs C is within single-seed noise). ~48% is the ceiling
+  of a flat MLP on CIFAR — it has no notion of neighbouring pixels — so the next step is a CNN.
+  The notebook contains run C; A and B are recorded here.
 - **Decision trees** — Gini impurity per split, exhaustive search over every
   feature and unique threshold, recursion until `max_depth` or a pure node.
   Prediction walks the tree stored as nested dicts.
