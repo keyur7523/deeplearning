@@ -30,7 +30,9 @@ convolutional_neural_network/
                       Kaggle submission
   cifar-10.ipynb      CIFAR-10 CNNs on the same hand-written conv/pool: 2-conv,
                       then 6-conv; normalisation, flip + crop augmentation,
-                      confusion matrix; 82.9% on the test set
+                      confusion matrix; 82.9% on the test set, Kaggle 0.8288
+  cifar_submission.csv
+                      Kaggle CIFAR-10 late submission (300,000 rows)
 ```
 
 ## Setup
@@ -77,6 +79,20 @@ tar xzf cifar-10-python.tar.gz    # → cifar-10-batches-py/
 cd mnist                    # or convolutional_neural_network
 kaggle competitions download -c digit-recognizer -p data/
 unzip data/digit-recognizer.zip -d data/
+```
+
+## Kaggle CIFAR-10 data (only for the submission cells in `convolutional_neural_network/cifar-10.ipynb`)
+
+Kaggle's test set is 300,000 PNGs in a 7-Zip archive; accept the competition rules on
+Kaggle first.
+
+```bash
+cd convolutional_neural_network
+kaggle competitions download -c cifar-10 -p data/cifar-10-kaggle/
+cd data/cifar-10-kaggle
+unzip cifar-10.zip test.7z sampleSubmission.csv
+pip install py7zr
+python -c "import py7zr; py7zr.SevenZipFile('test.7z').extractall('.')"   # → test/1.png … test/300000.png
 ```
 
 `makemore/names.txt` **is** committed — no setup needed there.
@@ -197,6 +213,12 @@ unzip data/digit-recognizer.zip -d data/
   | + flip and crop | 40 (30) | 0.894 | **0.825** |
 
   **Test accuracy: 0.829** (loss 0.516), against 0.825 on validation.
+
+  **Kaggle late submission: 0.82880** (public and private). Kaggle's test set is 300,000
+  PNGs, with the real test images hidden among junk. They are read in file-number order,
+  permuted from height × width × colour to colour-first, and normalised with the
+  training-set statistics. Predictions are made in chunks of 1,000 and written out as
+  class names.
 
   What the runs showed:
   - Stage 1 was capacity-limited: training accuracy stalled at ~0.74. Normalisation
