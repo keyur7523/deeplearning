@@ -28,6 +28,9 @@ convolutional_neural_network/
                       the MNIST notebook extended with a CNN: conv2d and
                       max-pool written by hand, verified against PyTorch;
                       Kaggle submission
+  cifar-10.ipynb      CIFAR-10 CNNs on the same hand-written conv/pool: 2-conv,
+                      then 6-conv; normalisation, flip + crop augmentation,
+                      confusion matrix; 82.9% on the test set
 ```
 
 ## Setup
@@ -56,12 +59,12 @@ Needs the Kaggle CLI (`pip install kaggle`) and an API token at `~/.kaggle/kaggl
 Or download manually from the [competition page](https://www.kaggle.com/c/house-prices-advanced-regression-techniques/data)
 and unzip into `linear_regression/data/` so it contains `train.csv` and `test.csv`.
 
-## CIFAR-10 data (needed for `neural_network/cifar-10.ipynb`)
+## CIFAR-10 data (needed for both `cifar-10.ipynb` notebooks)
 
-The official python version, unpacked into `neural_network/data/cifar-10/`:
+The official python version, unpacked into `<folder>/data/cifar-10/`:
 
 ```bash
-cd neural_network
+cd neural_network           # or convolutional_neural_network
 mkdir -p data/cifar-10 && cd data/cifar-10
 curl -LO https://www.cs.toronto.edu/~kriz/cifar-10-python.tar.gz
 md5sum cifar-10-python.tar.gz     # c58f30108f718f92721af3b95e74349a
@@ -166,3 +169,52 @@ unzip data/digit-recognizer.zip -d data/
   The CNN's Kaggle submission was checked against the MLP's before uploading: 28,000 rows,
   765 predictions changed, the largest group being MLP "4" → CNN "9" (44) — the same
   4/9 confusion the validation error analysis pointed to.
+- **CIFAR-10 CNN** — the same hand-written `convolution` and `max_pooling` as the MNIST CNN,
+  now on 3-channel images; same seeded 40k/10k split as the CIFAR MLP. Every choice below
+  was made on validation; the test set was evaluated once, at the end.
+
+  - *Stage 1:* conv 3×3 (3→16) → ReLU → pool → conv (16→32) → ReLU → pool → linear
+    (2048→10), He init.
+  - *Per-channel normalisation:* mean and std of each colour channel computed on the
+    training split only (0.491 / 0.482 / 0.447 and 0.247 / 0.244 / 0.262) and applied to
+    train, val and test.
+  - *Stage 2:* three blocks of conv → ReLU → conv → ReLU → pool with 32, 64 and 128
+    channels, then linear (2048→10): 307,498 parameters. All 14 tensors sit in one
+    `params` list, so the gradient reset and the SGD update are a loop.
+  - *Augmentation (training batches only):* a random horizontal flip, then pad by 4 and
+    take a random 32×32 crop (a shift of up to 4 px each way).
+  - *Training:* mini-batches of 128, lr 0.05 dropped ×10 once; evaluation in chunks of
+    1,000.
+
+  | Model | Epochs (lr drop) | Train acc | Val acc |
+  |---|---|---|---|
+  | MLP (from `neural_network/`) | 20 (10) | 0.512 | 0.475 |
+  | Stage 1 CNN | 20 (10) | 0.701 | 0.643 |
+  | + normalisation | 20 (10) | 0.738 | 0.663 |
+  | Stage 2 CNN | 20 (10) | 0.983 | 0.725 |
+  | + flip | 20 (10) | 0.881 | 0.770 |
+  | + flip and crop | 20 (10) | 0.800 | 0.766 |
+  | + flip and crop | 40 (30) | 0.894 | **0.825** |
+
+  **Test accuracy: 0.829** (loss 0.516), against 0.825 on validation.
+
+  What the runs showed:
+  - Stage 1 was capacity-limited: training accuracy stalled at ~0.74. Normalisation
+    added 2 points and sped up the first epochs. Lowering the lr to 0.02 made
+    the curve smoother but ended worse (0.643): the larger steps found a better region
+    before the drop.
+  - Stage 2 had the opposite problem. After epoch 10 training loss kept falling while
+    validation loss climbed from 0.92 to 1.16 — memorisation. The flip cut the
+    train–val gap from 26 to 11 points; the crop cut it to 3, but at 20 epochs accuracy
+    didn't move. The harder task needed more training time, and 40 epochs with the drop at
+    30 gave the last 6 points.
+  - Confusion matrix on validation: cat is the weakest class (66% recall) and automobile
+    the strongest (92%). Cat↔dog alone accounts for 272 of the 1,749 errors (16%). The
+    next pairs are airplane↔bird (99) and airplane↔ship (87), possibly a shared sky or
+    sea background. Only 19% of errors cross between animals and vehicles.
+
+  Caveats: one seed per setting. The run is deterministic: a re-run after a kernel restart
+  matched the earlier log to the 4th decimal on every epoch. The flip-only and the
+  20-epoch flip-and-crop runs were recorded before the notebook was rearranged; their
+  outputs are not in it. Flip-only was never trained for 40 epochs, so the final gain
+  can't be split between the crop and the longer schedule.
