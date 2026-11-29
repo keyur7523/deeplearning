@@ -19,6 +19,7 @@ decision_trees/
 makemore/
   makemore.ipynb      character-level bigram model over 32k names
   makemore2.ipynb     MLP language model: 3-character context, learned embeddings
+  makemore3.ipynb     same MLP with proper init and BatchNorm; then a 5-layer version
 mnist/
   keyur7523-digitrecognizer.ipynb
                       784→128→10 MLP on Kaggle Digit Recognizer; logistic
@@ -141,6 +142,18 @@ python -c "import py7zr; py7zr.SevenZipFile('test.7z').extractall('.')"   # → 
   learned embeddings, 200 tanh units, 11.9k params. Learning rate picked with a sweep
   (10^-3 to 1 over 1,000 steps), then 300k steps at 0.1, dropped to 0.01 after 200k.
   80/10/10 split by name. Loss: train 2.076, val 2.131, test 2.130 (the bigram counts model: 2.45, on all names).
+- **makemore 3** — the same MLP, fixed at initialization. Scaled weights (5/3 tanh gain over
+  √fan_in) and a near-zero output layer bring the first loss to 3.32, close to −log(1/27) = 3.30.
+  BatchNorm by hand, with running stats used at eval. Then rebuilt as `Linear` /
+  `BatchNorm1d` / `Tanh` classes, 5 hidden layers (47.6k params), with activation, gradient
+  and update-ratio plots. Val loss:
+
+  | Model | Train | Val |
+  |---|---|---|
+  | 1 hidden layer + init fix + BatchNorm | 2.068 | 2.108 |
+  | 5 hidden layers + BatchNorm | 2.012 | 2.084 |
+
+  Depth barely helps: with only 3 characters of context, there isn't much more to learn.
 - **MNIST** — numerically stable log-softmax and cross-entropy by hand, He init,
   seeded 80/20 train/val split, evaluation under `no_grad`, trained on the GPU.
   Validation accuracy:
