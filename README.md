@@ -18,6 +18,7 @@ decision_trees/
   tree.ipynb          binary decision tree classifier with Gini impurity
 makemore/
   makemore.ipynb      character-level bigram model over 32k names
+  makemore2.ipynb     MLP language model: 3-character context, learned embeddings
 mnist/
   keyur7523-digitrecognizer.ipynb
                       784→128→10 MLP on Kaggle Digit Recognizer; logistic
@@ -136,6 +137,10 @@ python -c "import py7zr; py7zr.SevenZipFile('test.7z').extractall('.')"   # → 
 - **makemore** — bigram counts over 32k names, rows normalised into probability
   distributions, sampled with `torch.multinomial`; then the same model as a one-hot 27×27 neural net
   trained by gradient descent, which converges to the counts model. Following Karpathy's series.
+- **makemore 2** — an MLP over the previous 3 characters (Bengio et al. 2003): 10-dim
+  learned embeddings, 200 tanh units, 11.9k params. Learning rate picked with a sweep
+  (10^-3 to 1 over 1,000 steps), then 300k steps at 0.1, dropped to 0.01 after 200k.
+  80/10/10 split by name. Loss: train 2.076, val 2.131, test 2.130 (the bigram counts model: 2.45, on all names).
 - **MNIST** — numerically stable log-softmax and cross-entropy by hand, He init,
   seeded 80/20 train/val split, evaluation under `no_grad`, trained on the GPU.
   Validation accuracy:
