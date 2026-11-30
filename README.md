@@ -153,6 +153,7 @@ python -c "import py7zr; py7zr.SevenZipFile('test.7z').extractall('.')"   # → 
   | 1 hidden layer + init fix + BatchNorm | 2.068 | 2.108 |
   | 5 hidden layers + BatchNorm | 2.012 | 2.084 |
 
+  Test, used once on the 5-layer model: 2.085, the same as val.
   Depth barely helps: with only 3 characters of context, there isn't much more to learn.
 - **MNIST** — numerically stable log-softmax and cross-entropy by hand, He init,
   seeded 80/20 train/val split, evaluation under `no_grad`, trained on the GPU.
