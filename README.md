@@ -20,6 +20,7 @@ makemore/
   makemore.ipynb      character-level bigram model over 32k names
   makemore2.ipynb     MLP language model: 3-character context, learned embeddings
   makemore3.ipynb     same MLP with proper init and BatchNorm; then a 5-layer version
+  makemore4.ipynb     backprop by hand through the MLP, BatchNorm and cross-entropy
 mnist/
   keyur7523-digitrecognizer.ipynb
                       784→128→10 MLP on Kaggle Digit Recognizer; logistic
@@ -155,6 +156,10 @@ python -c "import py7zr; py7zr.SevenZipFile('test.7z').extractall('.')"   # → 
 
   Test, used once on the 5-layer model: 2.085, the same as val.
   Depth barely helps: with only 3 characters of context, there isn't much more to learn.
+- **makemore 4** — no `loss.backward()`: every gradient written by hand, one forward variable
+  at a time, from the loss through cross-entropy, tanh, BatchNorm and both linear layers down
+  to the embedding table. Each is checked against PyTorch's autograd: all 26 match, exactly or
+  to within 4e-9 (float32 rounding).
 - **MNIST** — numerically stable log-softmax and cross-entropy by hand, He init,
   seeded 80/20 train/val split, evaluation under `no_grad`, trained on the GPU.
   Validation accuracy:
