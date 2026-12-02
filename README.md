@@ -21,6 +21,7 @@ makemore/
   makemore2.ipynb     MLP language model: 3-character context, learned embeddings
   makemore3.ipynb     same MLP with proper init and BatchNorm; then a 5-layer version
   makemore4.ipynb     backprop by hand through the MLP, BatchNorm and cross-entropy
+  makemore5.ipynb     WaveNet-style tree: 8-character context merged two at a time
 mnist/
   keyur7523-digitrecognizer.ipynb
                       784→128→10 MLP on Kaggle Digit Recognizer; logistic
@@ -161,6 +162,21 @@ python -c "import py7zr; py7zr.SevenZipFile('test.7z').extractall('.')"   # → 
   to the embedding table. Each is checked against PyTorch's autograd: all 26 match, exactly or
   to within 4e-9 (float32 rounding). Then the shortcuts: cross-entropy's backward in one line
   (softmax, minus 1 at the correct class, over n) and BatchNorm's in one formula; both match.
+- **makemore 5** — a WaveNet-style tree (van den Oord et al. 2016) over the previous 8
+  characters: `FlattenConsecutive(2)` merges neighbours in 3 rounds (8 → 4 → 2 → 1), each
+  followed by `Linear` / `BatchNorm1d` / `Tanh`, wrapped in `Embedding` and `Sequential`
+  classes. BatchNorm fixed for 3D input: statistics over batch *and* position, `dim=(0, 1)`.
+
+  | Model | Train | Val |
+  |---|---|---|
+  | makemore 3, 5 layers, 3-char context | 2.012 | 2.084 |
+  | WaveNet, 22k params (n_embd 10, n_hidden 68) | 1.914 | 2.021 |
+  | WaveNet, 76k params (n_embd 24, n_hidden 128) | 1.665 | 2.061 |
+
+  The longer context helps: 2.084 → 2.021 at a similar size. The 76k row is not a clean run:
+  its training cell ran more than once on the same weights (step-0 loss 2.16, not ≈3.30), so it
+  saw more than 200k steps and overfit (train–val gap 0.40 vs 0.11). The notebook holds this
+  76k run; the 22k numbers are recorded here.
 - **MNIST** — numerically stable log-softmax and cross-entropy by hand, He init,
   seeded 80/20 train/val split, evaluation under `no_grad`, trained on the GPU.
   Validation accuracy:
