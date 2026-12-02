@@ -159,7 +159,8 @@ python -c "import py7zr; py7zr.SevenZipFile('test.7z').extractall('.')"   # → 
 - **makemore 4** — no `loss.backward()`: every gradient written by hand, one forward variable
   at a time, from the loss through cross-entropy, tanh, BatchNorm and both linear layers down
   to the embedding table. Each is checked against PyTorch's autograd: all 26 match, exactly or
-  to within 4e-9 (float32 rounding).
+  to within 4e-9 (float32 rounding). Then the shortcuts: cross-entropy's backward in one line
+  (softmax, minus 1 at the correct class, over n) and BatchNorm's in one formula; both match.
 - **MNIST** — numerically stable log-softmax and cross-entropy by hand, He init,
   seeded 80/20 train/val split, evaluation under `no_grad`, trained on the GPU.
   Validation accuracy:
