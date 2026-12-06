@@ -22,6 +22,7 @@ makemore/
   makemore3.ipynb     same MLP with proper init and BatchNorm; then a 5-layer version
   makemore4.ipynb     backprop by hand through the MLP, BatchNorm and cross-entropy
   makemore5.ipynb     WaveNet-style tree: 8-character context merged two at a time
+  mymm.ipynb          both models again from a blank notebook: raw tensors, no classes, no lecture
 mnist/
   keyur7523-digitrecognizer.ipynb
                       784→128→10 MLP on Kaggle Digit Recognizer; logistic
@@ -177,6 +178,18 @@ python -c "import py7zr; py7zr.SevenZipFile('test.7z').extractall('.')"   # → 
   its training cell ran more than once on the same weights (step-0 loss 2.16, not ≈3.30), so it
   saw more than 200k steps and overfit (train–val gap 0.40 vs 0.11). The notebook holds this
   76k run; the 22k numbers are recorded here.
+- **mymm** — makemore 3 and 5 rebuilt from scratch, without the lecture: raw tensors, no
+  classes, BatchNorm by hand with running stats (over `(0, 1)` in the WaveNet). 8-character
+  context, 30-dim embeddings, 128 hidden units, 40k steps (lr 0.1, then 0.01 after 20k).
+
+  | Model | Train | Val |
+  |---|---|---|
+  | MLP + BatchNorm, 8 characters flattened at once | 2.017 | 2.068 |
+  | WaveNet, 3 levels (~78k params) | 1.953 | 2.029 |
+
+  Same data, context, steps and schedule: merging characters two at a time beats flattening
+  all 8 into one layer. A first run reused the MLP's trained embeddings for the WaveNet
+  (val 2.021); with fresh embeddings it's 2.029, a gap no bigger than seed noise.
 - **MNIST** — numerically stable log-softmax and cross-entropy by hand, He init,
   seeded 80/20 train/val split, evaluation under `no_grad`, trained on the GPU.
   Validation accuracy:
